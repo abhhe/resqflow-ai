@@ -1,4 +1,3 @@
-import assert from 'assert';
 import { TRANSLATIONS, t } from '../src/i18n/translations.js';
 
 console.log('================================================================');

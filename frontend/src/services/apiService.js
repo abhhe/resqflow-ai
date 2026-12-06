@@ -535,6 +535,12 @@ class ApiService {
     const res = await axios.post(`${API_URL}/v1/resource-assignments/${assignmentId}/cancel`, {}, { headers });
     return res.data;
   }
+
+  async verifyIncidentV1(incidentId, payload, token) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.post(`${API_URL}/v1/incidents/${incidentId}/verify`, payload, { headers });
+    return res.data;
+  }
 }
 
 export const apiService = new ApiService();

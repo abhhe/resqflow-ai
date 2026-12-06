@@ -173,6 +173,7 @@ function runTests() {
 
   // 12 & 13. Queue sorting, filtering, pagination & Manual Priority Override
   const store = new PriorityQueueStore();
+  store.clear();
   store.enqueueFromExtraction({
     message_id: 'M-LOW',
     timestamp: '2026-12-06T10:00:00Z',

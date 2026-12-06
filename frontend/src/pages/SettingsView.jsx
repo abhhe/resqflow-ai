@@ -1,5 +1,5 @@
 import React from 'react';
-import { Settings, User, Shield } from 'lucide-react';
+import { User, Shield } from 'lucide-react';
 import useAuthStore from '../stores/authStore';
 import BackButton from '../components/BackButton';
 

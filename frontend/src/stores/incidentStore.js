@@ -5,7 +5,7 @@ import useAuthStore from './authStore';
 
 const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:5000/api');
 
-const useIncidentStore = create((set, get) => ({
+const useIncidentStore = create((set) => ({
   incidents: [],
   isLoading: false,
   error: null,

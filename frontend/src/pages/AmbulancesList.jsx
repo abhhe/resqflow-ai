@@ -1,4 +1,4 @@
-import { Truck, Phone, MapPin, Activity, Filter, Clock, Map, Navigation } from 'lucide-react';
+import { Truck, Phone, MapPin, Activity, Filter } from 'lucide-react';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import MapComponent from '../components/MapComponent';
