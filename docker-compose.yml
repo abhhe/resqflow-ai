@@ -10,5 +10,6 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=5000
-      - JWT_SECRET=resqflow_secret_production_key_2026
+      - JWT_SECRET=${JWT_SECRET:-change_me_in_production}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
     restart: always

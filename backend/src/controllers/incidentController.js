@@ -1,6 +1,7 @@
 const Incident = require('../models/Incident');
 const { resQFlowStore } = require('../services/resQFlowStore');
 const { computerVisionService } = require('../services/computerVisionService');
+const { sanitizeText, maskPhone } = require('../services/securityService');
 
 // @desc    Create new incident (Full End-to-End Triage & Allocation Pipeline)
 // @route   POST /api/incidents
@@ -60,8 +61,10 @@ const createIncident = async (req, res, next) => {
     const registered = resQFlowStore.registerIncident({
       incidentId,
       category: category || 'GENERAL_EMERGENCY',
-      description,
-      address,
+      description: sanitizeText(description || ''),
+      address: sanitizeText(address || ''),
+      reporterName: sanitizeText(reporterName || ''),
+      reporterPhoneMasked: maskPhone(reporterPhone),
       latitude: validLat,
       longitude: validLng,
       location: {

@@ -17,12 +17,14 @@ const app = express();
 const server = http.createServer(app);
 
 const frontendUrl = process.env.FRONTEND_URL ? process.env.FRONTEND_URL.replace(/\/$/, '') : 'http://localhost:5173';
+const renderExternalUrl = process.env.RENDER_EXTERNAL_URL ? process.env.RENDER_EXTERNAL_URL.replace(/\/$/, '') : null;
 
 const isOriginAllowed = (origin, callback) => {
-  // Allow requests with no origin (like mobile apps, curl, or same-origin static files)
+  // Allow requests with no origin (mobile apps, curl, or same-origin static files)
   if (!origin) return callback(null, true);
   if (
     origin === frontendUrl ||
+    (renderExternalUrl && origin === renderExternalUrl) ||
     origin === 'http://localhost:5173' ||
     origin === 'http://127.0.0.1:5173' ||
     origin === 'http://localhost:5000' ||
@@ -33,7 +35,7 @@ const isOriginAllowed = (origin, callback) => {
   ) {
     return callback(null, true);
   }
-  return callback(null, true); // Fallback: allow for demo / client environments
+  return callback(new Error('Not allowed by CORS'));
 };
 
 // Socket.io initialization
@@ -86,6 +88,10 @@ const scenarioRoutes = require('./src/routes/scenarioRoutes');
 const mutationRoutes = require('./src/routes/mutationRoutes');
 const resqflowRoutes = require('./src/routes/resqflowRoutes');
 const overrideRoutes = require('./src/routes/overrideRoutes');
+const disasterRoutes = require('./src/routes/disasterRoutes');
+const messageExtractRoutes = require('./src/routes/messageExtractRoutes');
+const priorityQueueRoutes = require('./src/routes/priorityQueueRoutes');
+const resourceV1Routes = require('./src/routes/resourceV1Routes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/incidents', incidentRoutes);
@@ -99,9 +105,32 @@ app.use('/api/scenario', scenarioRoutes);
 app.use('/api/mutate', mutationRoutes);
 app.use('/api/resqflow', resqflowRoutes);
 app.use('/api/override', overrideRoutes);
+app.use('/api/disaster', disasterRoutes);
+app.use('/api/v1/messages', messageExtractRoutes);
+app.use('/api/v1/incidents', priorityQueueRoutes);
+app.use('/api/v1/resources', resourceV1Routes);
+app.use('/api/v1/resource-recommendations', (req, res, next) => { req.url = `/recommendations${req.url}`; resourceV1Routes(req, res, next); });
+app.use('/api/v1/resource-assignments', (req, res, next) => { req.url = `/assignments${req.url}`; resourceV1Routes(req, res, next); });
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({ success: true, message: 'API is running' });
+});
+
+app.get('/api/v1/health', (req, res) => {
+  const mongoose = require('mongoose');
+  const { isGeminiConfigured } = require('./src/services/geminiExtractionService');
+  const { localPersistenceStore } = require('./src/services/localPersistenceStore');
+  const mongoReady = mongoose.connection?.readyState === 1;
+
+  res.status(200).json({
+    success: true,
+    status: 'ok',
+    backend: 'operational',
+    database: mongoReady ? 'mongodb' : localPersistenceStore.getStorageMode(),
+    mongodb_connected: mongoReady,
+    gemini_configured: isGeminiConfigured(),
+    timestamp: new Date().toISOString()
+  });
 });
 
 app.get('/api/alerts', async (req, res) => {

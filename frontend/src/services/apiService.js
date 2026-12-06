@@ -1,13 +1,9 @@
 import axios from 'axios';
 import useDemoStore from '../demo/demoStore';
 
-export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-export const BASE_URL = API_URL.replace(/\/api$/, '');
-// We determine if we are strictly in demo mode at startup based on missing critical env vars
-// For simplicity in this codebase, if VITE_API_URL is missing, we assume local dev, 
-// but we can look for a specific VITE_USE_DEMO_MODE flag or MONGODB presence.
-// Let's use a dedicated local storage flag or env variable.
-export const isSystemDemoMode = import.meta.env.VITE_FORCE_DEMO === 'true' || !import.meta.env.VITE_API_URL;
+export const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:5000/api');
+export const BASE_URL = API_URL.replace(/\/api$/, '') || '';
+export const isSystemDemoMode = import.meta.env.VITE_FORCE_DEMO === 'true';
 
 class ApiService {
   constructor() {
@@ -412,6 +408,132 @@ class ApiService {
       console.error("System Architecture Status API Error:", error);
       throw error;
     }
+  }
+
+  // --- Disaster Intelligence & Multi-Agent Control Room ---
+  async getDisasterState() {
+    const res = await axios.get(`${API_URL}/disaster/state`);
+    return res.data;
+  }
+
+  async submitDisasterReport(payload) {
+    const res = await axios.post(`${API_URL}/disaster/report`, payload);
+    return res.data;
+  }
+
+  async submitBulkDisasterReports(messages, token) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.post(`${API_URL}/disaster/bulk`, { messages }, { headers });
+    return res.data;
+  }
+
+  async verifyDisasterReport(messageId, payload, token) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.post(`${API_URL}/disaster/verify/${messageId}`, payload, { headers });
+    return res.data;
+  }
+
+  async decideDisasterRecommendation(recommendationId, payload, token) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.post(`${API_URL}/disaster/recommendations/${recommendationId}/decision`, payload, { headers });
+    return res.data;
+  }
+
+  async startDisasterSimulation(token, speed = 1) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.post(`${API_URL}/disaster/simulation/start`, { speed }, { headers });
+    return res.data;
+  }
+
+  async pauseDisasterSimulation(token) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.post(`${API_URL}/disaster/simulation/pause`, {}, { headers });
+    return res.data;
+  }
+
+  async resetDisasterSimulation(token) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.post(`${API_URL}/disaster/simulation/reset`, {}, { headers });
+    return res.data;
+  }
+
+  async getDisasterEvaluation() {
+    const res = await axios.get(`${API_URL}/disaster/evaluation`);
+    return res.data;
+  }
+
+  async extractMessagesV1(payload, token) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.post(`${API_URL}/v1/messages/extract`, payload, { headers });
+    return res.data;
+  }
+
+  async getPriorityQueueV1(params = {}) {
+    const res = await axios.get(`${API_URL}/v1/incidents/priority-queue`, { params });
+    return res.data;
+  }
+
+  async overridePriorityV1(incidentId, payload, token) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.patch(`${API_URL}/v1/incidents/priority-queue/${incidentId}/override`, payload, { headers });
+    return res.data;
+  }
+
+  async detectDuplicatesV1(token) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.post(`${API_URL}/v1/incidents/duplicates/detect`, {}, { headers });
+    return res.data;
+  }
+
+  async getDuplicatesV1(status = 'ALL') {
+    const res = await axios.get(`${API_URL}/v1/incidents/duplicates`, { params: { status } });
+    return res.data;
+  }
+
+  async actOnDuplicateV1(candidateId, action, reason, token) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.post(`${API_URL}/v1/incidents/duplicates/${candidateId}/${action}`, { reason }, { headers });
+    return res.data;
+  }
+
+  async getResourcesV1() {
+    const res = await axios.get(`${API_URL}/v1/resources`);
+    return res.data;
+  }
+
+  async getResourceRecommendationsV1() {
+    const res = await axios.get(`${API_URL}/v1/resources/recommendations`);
+    return res.data;
+  }
+
+  async generateResourcePlanV1(incidentId, token) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.post(`${API_URL}/v1/incidents/${incidentId}/resource-recommendations/generate`, {}, { headers });
+    return res.data;
+  }
+
+  async editResourceQtyV1(recommendationId, category, quantity, token) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.patch(`${API_URL}/v1/resource-recommendations/${recommendationId}/quantity`, { category, quantity }, { headers });
+    return res.data;
+  }
+
+  async approveResourcePlanV1(recommendationId, note, token) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.post(`${API_URL}/v1/resource-recommendations/${recommendationId}/approve`, { note }, { headers });
+    return res.data;
+  }
+
+  async rejectResourcePlanV1(recommendationId, note, token) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.post(`${API_URL}/v1/resource-recommendations/${recommendationId}/reject`, { note }, { headers });
+    return res.data;
+  }
+
+  async cancelResourceAssignmentV1(assignmentId, token) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.post(`${API_URL}/v1/resource-assignments/${assignmentId}/cancel`, {}, { headers });
+    return res.data;
   }
 }
 

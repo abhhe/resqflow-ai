@@ -3,7 +3,7 @@ import axios from 'axios';
 import { socketService } from '../services/socket';
 import useAuthStore from './authStore';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:5000/api');
 
 const useIncidentStore = create((set, get) => ({
   incidents: [],

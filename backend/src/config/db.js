@@ -2,16 +2,15 @@ const mongoose = require('mongoose');
 
 const connectDB = async () => {
   const isProduction = process.env.NODE_ENV === 'production';
-  const mongoUri = process.env.MONGODB_URI;
+  const mongoUri = process.env.MONGODB_URI || process.env.DATABASE_URL;
 
-  // In production, MONGODB_URI must be explicitly set — never fall back to localhost
-  if (isProduction && !mongoUri) {
-    console.error('FATAL: MONGODB_URI environment variable is not set in production.');
-    console.error('Set MONGODB_URI in Render Dashboard → Environment.');
-    process.exit(1);
+  // If no external MongoDB URI is provided, run cleanly on the file-backed Persistent Disk / hybrid store
+  if (!mongoUri) {
+    console.log('No MONGODB_URI/DATABASE_URL configured; running with file-backed Persistent Disk + in-memory hybrid store.');
+    return;
   }
 
-  const uri = mongoUri || 'mongodb://localhost:27017/ai-ambulance';
+  const uri = mongoUri;
 
   // Log a sanitized version of the URI (hide password)
   const sanitized = uri.replace(/:([^@/]+)@/, ':****@');
@@ -38,15 +37,9 @@ const connectDB = async () => {
     }
   }
 
-  // All retries exhausted
-  if (isProduction) {
-    console.error(`FATAL: Could not connect to MongoDB after ${MAX_RETRIES} attempts.`);
-    console.error(`Last error: ${lastError.message}`);
-    process.exit(1);
-  } else {
-    console.error(`Error: ${lastError.message}`);
-    console.log('Running without DB connection for now (development mode).');
-  }
+  // All retries exhausted: fall back gracefully to file-backed store instead of crashing
+  console.warn(`MongoDB unavailable after ${MAX_RETRIES} attempt(s): ${lastError.message}`);
+  console.log('Continuing with file-backed Persistent Disk + in-memory hybrid store.');
 };
 
 module.exports = connectDB;

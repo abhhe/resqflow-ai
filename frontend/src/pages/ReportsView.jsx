@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { apiService, BASE_URL } from '../services/apiService';
 import useAuthStore from '../stores/authStore';
 import { FileText, Download, Filter, Clock, CheckCircle, Activity, MapPin, ChevronDown, Image as ImageIcon } from 'lucide-react';
+import BackButton from '../components/BackButton';
 
 const ReportsView = () => {
   const [incidents, setIncidents] = useState([]);
@@ -144,7 +145,9 @@ const ReportsView = () => {
       
       {/* Editorial Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-3">
-        <div>
+        <div className="flex items-start gap-3">
+          <BackButton fallbackTo="/dashboard" className="mt-0.5 shrink-0" />
+          <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 font-bold text-[10px] tracking-wider uppercase border border-blue-500/30">
               Audit & Compliance
@@ -157,6 +160,7 @@ const ReportsView = () => {
           <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
             Historical Incident Reports <span className="text-sm font-semibold text-slate-400">| Compliance Audit & CSV Data Export</span>
           </h1>
+          </div>
         </div>
         <button 
           onClick={handleExportCSV}

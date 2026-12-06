@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Radio, MapPin, ArrowRight, ShieldAlert, Truck, Crosshair, Filter, Activity, Clock } from 'lucide-react';
 import MapComponent from '../components/MapComponent';
 import useDemoStore from '../demo/demoStore';
+import BackButton from '../components/BackButton';
 import { apiService } from '../services/apiService';
 import useAuthStore from '../stores/authStore';
 
@@ -54,7 +55,9 @@ const DispatchBoard = () => {
       
       {/* Editorial Header & Filters */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-3">
-        <div>
+        <div className="flex items-start gap-3">
+          <BackButton fallbackTo="/dashboard" className="mt-0.5 shrink-0" />
+          <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 font-bold text-[10px] tracking-wider uppercase border border-blue-500/30">
               Operations Center
@@ -67,6 +70,7 @@ const DispatchBoard = () => {
           <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
             Dynamic Dispatch Board <span className="text-sm font-semibold text-slate-400">| Incident-to-Resource Assignment</span>
           </h1>
+          </div>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">

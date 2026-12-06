@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { getJwtSecret } = require('../utils/jwtSecret');
 
 const protect = async (req, res, next) => {
   let token;
@@ -7,11 +8,11 @@ const protect = async (req, res, next) => {
   if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
     try {
       token = req.headers.authorization.split(' ')[1];
-      if (token === 'mock-token' || token.startsWith('mock') || token === 'demo') {
+      if (process.env.NODE_ENV !== 'production' && (token === 'mock-token' || token.startsWith('mock') || token === 'demo')) {
         req.user = { _id: 'DEMO_DISPATCHER', name: 'Demo Dispatcher', role: 'DISPATCHER' };
         return next();
       }
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'placeholder_secret_change_me_in_production');
+      const decoded = jwt.verify(token, getJwtSecret());
       req.user = await User.findById(decoded.id).select('-password');
       next();
     } catch (error) {

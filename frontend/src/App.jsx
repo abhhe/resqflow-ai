@@ -1,27 +1,36 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
-import React, { useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import React, { useEffect, Suspense, lazy } from 'react';
 import LandingPage from './pages/LandingPage';
 import CitizenReport from './pages/CitizenReport';
 import LiveTrackingPage from './pages/LiveTrackingPage';
 import DashboardLayout from './layouts/DashboardLayout';
-import CommandDashboard from './pages/CommandDashboard';
 import DriverDashboard from './pages/DriverDashboard';
 import IncidentsList from './pages/IncidentsList';
 import AmbulancesList from './pages/AmbulancesList';
 import HospitalsList from './pages/HospitalsList';
 import DispatchBoard from './pages/DispatchBoard';
-import AnalyticsDashboard from './pages/AnalyticsDashboard';
-import ReportsView from './pages/ReportsView';
 import RoadConditions from './pages/RoadConditions';
 import SettingsView from './pages/SettingsView';
 import DriverRoute from './pages/DriverRoute';
 import LoginPage from './pages/LoginPage';
 import useAuthStore from './stores/authStore';
 import useDemoStore from './demo/demoStore';
-import { apiService, isSystemDemoMode } from './services/apiService';
+import { apiService, isSystemDemoMode, API_URL } from './services/apiService';
+
+const CommandDashboard = lazy(() => import('./pages/CommandDashboard'));
+const AnalyticsDashboard = lazy(() => import('./pages/AnalyticsDashboard'));
+const ReportsView = lazy(() => import('./pages/ReportsView'));
+const DisasterControlRoom = lazy(() => import('./pages/DisasterControlRoom'));
 
 const ProtectedRoute = ({ children }) => {
-  // In Hackathon demonstration environment, allow immediate access to Command Center
+  const location = useLocation();
+  const token = useAuthStore(state => state.token);
+  const isAuthenticated = useAuthStore(state => state.isAuthenticated);
+  const requireAuth = import.meta.env.VITE_REQUIRE_AUTH === 'true';
+
+  if (requireAuth && (!isAuthenticated || !token)) {
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  }
   return children;
 };
 
@@ -35,10 +44,10 @@ function App() {
             apiService.getIncidents(),
             apiService.getAmbulances(),
             apiService.getHospitals(),
-            apiService.execute(() => import('axios').then(a => a.default.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/dispatch/active`)), () => []),
-            apiService.execute(() => import('axios').then(a => a.default.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/alerts`)), () => []),
-            apiService.execute(() => import('axios').then(a => a.default.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/roads`)), () => []),
-            apiService.execute(() => import('axios').then(a => a.default.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/historical`)), () => [])
+            apiService.execute(() => import('axios').then(a => a.default.get(`${API_URL}/dispatch/active`)), () => []),
+            apiService.execute(() => import('axios').then(a => a.default.get(`${API_URL}/alerts`)), () => []),
+            apiService.execute(() => import('axios').then(a => a.default.get(`${API_URL}/roads`)), () => []),
+            apiService.execute(() => import('axios').then(a => a.default.get(`${API_URL}/historical`)), () => [])
           ]);
           
           // Map historical data to expected shape if needed
@@ -70,6 +79,7 @@ function App() {
 
   return (
     <div className="min-h-screen w-full bg-primary-900">
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-300 text-sm">Loading ResQFlow Control Room...</div>}>
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<LandingPage />} />
@@ -89,6 +99,7 @@ function App() {
           <Route path="analytics" element={<AnalyticsDashboard />} />
           <Route path="reports" element={<ReportsView />} />
           <Route path="roads" element={<RoadConditions />} />
+          <Route path="control-room" element={<DisasterControlRoom />} />
           <Route path="settings" element={<SettingsView />} />
         </Route>
 
@@ -99,6 +110,7 @@ function App() {
         {/* Catch-all */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
     </div>
   );
 }

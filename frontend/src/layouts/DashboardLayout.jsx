@@ -22,6 +22,7 @@ const DashboardLayout = ({ children, role = 'DISPATCHER' }) => {
 
   const navItems = [
     { icon: LayoutDashboard, label: 'Dashboard', path: '/dashboard' },
+    { icon: ShieldAlert, label: 'Disaster Control Room', path: '/dashboard/control-room' },
     { icon: AlertTriangle, label: 'Live Incidents', path: '/dashboard/incidents' },
     { icon: Truck, label: 'Ambulances', path: '/dashboard/ambulances' },
     { icon: Hospital, label: 'Hospitals', path: '/dashboard/hospitals' },

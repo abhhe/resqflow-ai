@@ -3,7 +3,7 @@ import axios from 'axios';
 import { socketService } from '../services/socket';
 import useDemoStore from '../demo/demoStore';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:5000/api');
 
 const useAuthStore = create((set, get) => ({
   user: null,
@@ -78,7 +78,7 @@ const useAuthStore = create((set, get) => ({
     const { token } = get();
     if (!token) return;
     
-    const isSystemDemoMode = import.meta.env.VITE_FORCE_DEMO === 'true' || !import.meta.env.VITE_API_URL;
+    const isSystemDemoMode = import.meta.env.VITE_FORCE_DEMO === 'true';
     if (isSystemDemoMode && token === 'demo-jwt-token-xyz') {
       set({ user: { id: 'OP-1004', name: 'Demo Operator', email: 'dispatcher@operations.local', role: 'DISPATCHER' } });
       return;

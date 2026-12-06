@@ -8,6 +8,7 @@ import {
 import { apiService } from '../services/apiService';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import FoodDeliveryTrackingView from '../components/FoodDeliveryTrackingView';
+import BackButton from '../components/BackButton';
 
 const EMERGENCY_TYPES = [
   { value: 'ROAD_ACCIDENT', label: '🚗 Road Accident / Vehicle Crash' },
@@ -347,7 +348,8 @@ const CitizenReport = () => {
       
       {/* Header */}
       <header className="max-w-3xl mx-auto w-full mb-6 border-b border-slate-800 pb-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
+          <BackButton fallbackTo="/" />
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold text-[10px] tracking-wider uppercase border border-rose-500/30">
               ResQFlow Citizen Portal

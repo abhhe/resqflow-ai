@@ -1,13 +1,16 @@
 import React from 'react';
 import { Settings, User, Shield } from 'lucide-react';
 import useAuthStore from '../stores/authStore';
+import BackButton from '../components/BackButton';
 
 const SettingsView = () => {
   const user = useAuthStore(state => state.user);
 
   return (
     <div className="flex flex-col h-full space-y-4 animate-in fade-in duration-500 bg-slate-900 text-slate-100 p-4 rounded-xl border border-slate-800 shadow-xl overflow-y-auto">
-      <header className="border-b border-slate-800 pb-3">
+      <header className="border-b border-slate-800 pb-3 flex items-start gap-3">
+        <BackButton fallbackTo="/dashboard" className="mt-0.5 shrink-0" />
+        <div>
         <div className="flex items-center gap-2 mb-1">
           <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 font-bold text-[10px] tracking-wider uppercase border border-blue-500/30">
             Control Console
@@ -19,6 +22,7 @@ const SettingsView = () => {
         <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
           System Settings <span className="text-sm font-semibold text-slate-400">| Session Preferences & Environment Parameters</span>
         </h1>
+        </div>
       </header>
 
       <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-6 space-y-6 shadow-lg max-w-3xl">

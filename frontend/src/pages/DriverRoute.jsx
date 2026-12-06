@@ -1,12 +1,16 @@
 import React from 'react';
 import { Truck, Navigation } from 'lucide-react';
+import BackButton from '../components/BackButton';
 
 const DriverRoute = () => {
   return (
     <div className="p-6 h-full flex flex-col">
-      <header className="mb-6">
-        <h1 className="text-xl font-bold text-text-main flex items-center gap-2"><Navigation size={20} className="text-info" /> Active Navigation</h1>
-        <p className="text-sm text-text-muted mt-1">Live routing to incident scene.</p>
+      <header className="mb-6 flex items-start gap-3">
+        <BackButton fallbackTo="/driver" className="mt-0.5 shrink-0" />
+        <div>
+          <h1 className="text-xl font-bold text-text-main flex items-center gap-2"><Navigation size={20} className="text-info" /> Active Navigation</h1>
+          <p className="text-sm text-text-muted mt-1">Live routing to incident scene.</p>
+        </div>
       </header>
 
       <div className="flex-1 bg-primary-800/30 border border-primary-700/50 rounded-lg flex items-center justify-center flex-col text-center p-8">

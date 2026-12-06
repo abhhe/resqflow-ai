@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import MapComponent from '../components/MapComponent';
 import useDemoStore from '../demo/demoStore';
+import BackButton from '../components/BackButton';
 
 const CITIES = ['All India', 'New Delhi', 'Mumbai', 'Bengaluru', 'Hyderabad', 'Chennai', 'Kolkata', 'Lucknow', 'Jaipur', 'Ahmedabad', 'Pune', 'Bhopal', 'Indore', 'Patna', 'Chandigarh', 'Bhubaneswar', 'Guwahati', 'Kochi', 'Dehradun', 'Nagpur', 'Surat'];
 
@@ -37,7 +38,9 @@ const AmbulancesList = () => {
       
       {/* Editorial Header & Filters */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-3">
-        <div>
+        <div className="flex items-start gap-3">
+          <BackButton fallbackTo="/dashboard" className="mt-0.5 shrink-0" />
+          <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 font-bold text-[10px] tracking-wider uppercase border border-blue-500/30">
               Fleet Operations
@@ -50,6 +53,7 @@ const AmbulancesList = () => {
           <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
             Ambulance Fleet Console <span className="text-sm font-semibold text-slate-400">| Active Units & Corridor Tracking</span>
           </h1>
+          </div>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">

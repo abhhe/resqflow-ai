@@ -7,13 +7,14 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "seed": "node src/seed/seedDatabase.js",
-    "test": "node tests/resqflow.test.js && node tests/resqflow_advanced.test.js && node tests/multi_agency_test.js && node tests/resqflow_e2e.test.js && node tests/ps10_advanced_ai_test.js"
+    "test": "node tests/resqflow.test.js && node tests/resqflow_advanced.test.js && node tests/multi_agency_test.js && node tests/resqflow_e2e.test.js && node tests/ps10_advanced_ai_test.js && node tests/disaster_platform.test.js && node tests/gemini_extraction_v1.test.js && node tests/priority_engine.test.js && node tests/duplicate_merge.test.js && node tests/resource_verification_e2e.test.js && node tests/resource_matrix_and_nav.test.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@google/genai": "^3.7.0",
     "axios": "^1.19.0",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
@@ -24,7 +25,8 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.9.3",
     "multer": "^2.2.0",
-    "socket.io": "^4.8.3"
+    "socket.io": "^4.8.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
